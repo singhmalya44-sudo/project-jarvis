@@ -1,0 +1,213 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#070b12">
+<title>JARVIS | Personal AI</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#070b12;color:#dff7ff;
+ font-family:-apple-system,BlinkMacSystemFont,sans-serif;
+ min-height:100vh;overflow-x:hidden;
+}
+header{
+ display:flex;justify-content:space-between;
+ padding:22px 20px;border-bottom:1px solid #173b4b;
+ letter-spacing:3px;font-size:13px;
+}
+.status{color:#43e5c1;font-size:11px}
+main{text-align:center;padding:35px 18px}
+h1{font-size:27px;letter-spacing:8px;margin:8px}
+.sub{font-size:11px;color:#6795a8;letter-spacing:3px}
+.reactor{
+ width:210px;height:210px;border-radius:50%;
+ margin:45px auto 25px;display:grid;place-items:center;
+ border:2px solid #31cfff;
+ box-shadow:0 0 20px #00bfff55,inset 0 0 30px #00bfff33;
+ position:relative;
+ animation:pulse 3s infinite;
+}
+.reactor:before,.reactor:after{
+ content:"";position:absolute;border-radius:50%;
+ border:1px solid #1d9dca;
+}
+.reactor:before{inset:13px;border-style:dashed;animation:spin 18s linear infinite}
+.reactor:after{inset:29px;border-color:#57eaff}
+.core{
+ width:75px;height:75px;border-radius:50%;
+ background:radial-gradient(circle,#d9ffff,#31bfff 35%,#07517c 70%);
+ box-shadow:0 0 35px #16caff;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{box-shadow:0 0 35px #00bfff99,inset 0 0 45px #00bfff55}}
+.metrics{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:9px;margin:30px 0;
+}
+.metric{
+ border:1px solid #17475b;padding:15px 5px;
+ background:#0b1721;border-radius:10px;
+ font-size:10px;color:#74a9bc;
+}
+.metric strong{display:block;color:#48ddff;font-size:15px;margin-top:8px}
+.panel{
+ border:1px solid #17475b;border-radius:15px;
+ background:#0a141e;padding:16px;text-align:left;
+}
+.panel h3{font-size:12px;letter-spacing:3px;color:#4bdcff}
+#messages{
+ height:170px;overflow-y:auto;font-size:13px;
+ line-height:1.6;color:#c9e7f0;
+}
+.msg{padding:9px;border-bottom:1px solid #18313c}
+.msg b{color:#49dfff}
+.controls{display:flex;gap:8px;margin-top:12px}
+input{
+ min-width:0;flex:1;background:#101f2a;
+ border:1px solid #24617a;border-radius:9px;
+ padding:13px;color:white;font-size:14px;
+}
+button{
+ border:1px solid #26bfe9;background:#10344a;
+ color:#69e3ff;border-radius:9px;padding:12px;
+ font-weight:bold;
+}
+button:active{background:#176181}
+#mic{width:100%;margin-top:12px;padding:16px;letter-spacing:2px}
+footer{padding:25px;text-align:center;color:#426879;font-size:10px;letter-spacing:2px}
+</style>
+</head>
+
+<body>
+<header>
+ <span>J.A.R.V.I.S</span>
+ <span class="status">● SYSTEM ONLINE</span>
+</header>
+
+<main>
+ <div class="sub">PERSONAL AI ASSISTANT</div>
+ <h1>JARVIS</h1>
+ <div class="sub">IRON EDITION · V1.0</div>
+
+ <div class="reactor"><div class="core"></div></div>
+
+ <div class="sub" id="state">AWAITING YOUR COMMAND</div>
+
+ <div class="metrics">
+  <div class="metric">SYSTEM<strong>ONLINE</strong></div>
+  <div class="metric">VOICE<strong id="voice">READY</strong></div>
+  <div class="metric">AI BRAIN<strong>LOCAL V1</strong></div>
+ </div>
+
+ <section class="panel">
+  <h3>COMMUNICATION TERMINAL</h3>
+  <div id="messages">
+   <div class="msg"><b>JARVIS:</b> Good evening. All local systems are ready. How may I assist you?</div>
+  </div>
+  <div class="controls">
+   <input id="command" placeholder="Enter your command..." />
+   <button onclick="send()">SEND</button>
+  </div>
+  <button id="mic" onclick="listen()">🎙 ACTIVATE VOICE</button>
+ </section>
+</main>
+
+<footer>
+ STARK TECHNOLOGY INTERFACE · PERSONAL PROJECT
+</footer>
+
+<script>
+const messages=document.getElementById("messages");
+const state=document.getElementById("state");
+
+function addMessage(who,text){
+ const div=document.createElement("div");
+ div.className="msg";
+ const b=document.createElement("b");
+ b.textContent=who+": ";
+ div.appendChild(b);
+ div.appendChild(document.createTextNode(text));
+ messages.appendChild(div);
+ messages.scrollTop=messages.scrollHeight;
+}
+
+function speak(text){
+ if(!("speechSynthesis" in window))return;
+ speechSynthesis.cancel();
+ const speech=new SpeechSynthesisUtterance(text);
+ speech.rate=0.95;
+ speech.pitch=0.9;
+ speechSynthesis.speak(speech);
+}
+
+function respond(text){
+ state.textContent="PROCESSING COMPLETE";
+ addMessage("JARVIS",text);
+ speak(text);
+}
+
+function send(){
+ const input=document.getElementById("command");
+ const text=input.value.trim();
+ if(!text)return;
+ addMessage("YOU",text);
+ input.value="";
+ state.textContent="ANALYSING";
+ const q=text.toLowerCase();
+
+ let answer="I can currently respond to basic local commands. My full AI connection is not configured yet.";
+
+ if(q.includes("hello")||q.includes("hi"))
+ answer="Hello! JARVIS systems are online. How can I help you?";
+ else if(q.includes("your name"))
+ answer="I am JARVIS, your personal AI assistant.";
+ else if(q.includes("time"))
+ answer="The current time is "+new Date().toLocaleTimeString();
+ else if(q.includes("date"))
+ answer="Today is "+new Date().toLocaleDateString();
+ else if(q.includes("status"))
+ answer="All local interface systems are operational.";
+ else if(q.includes("thank"))
+ answer="You're welcome. Always ready to assist.";
+ else if(q.includes("who are you"))
+ answer="I am your personal JARVIS interface.";
+
+ setTimeout(()=>respond(answer),400);
+}
+
+document.getElementById("command").addEventListener("keydown",e=>{
+ if(e.key==="Enter")send();
+});
+
+function listen(){
+ const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Recognition){
+  respond("Voice recognition is not supported in this browser. Please use the text command terminal.");
+  return;
+ }
+ const recognition=new Recognition();
+ recognition.lang="en-IN";
+ recognition.interimResults=false;
+ recognition.onstart=()=>{
+  state.textContent="LISTENING...";
+  document.getElementById("voice").textContent="ACTIVE";
+ };
+ recognition.onresult=e=>{
+  document.getElementById("command").value=e.results[0][0].transcript;
+  send();
+ };
+ recognition.onerror=()=>{
+  state.textContent="VOICE UNAVAILABLE";
+ };
+ recognition.onend=()=>{
+  document.getElementById("voice").textContent="READY";
+ };
+ recognition.start();
+}
+</script>
+</body>
+</html>
